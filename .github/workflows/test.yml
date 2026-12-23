@@ -16,15 +16,13 @@ jobs:
           - ros_distro: humble
             os: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
       - uses: ros-tooling/setup-ros@v0.7
         with:
           required-ros-distributions: ${{ matrix.ros_distro }}
-      - uses: ros-tooling/action-ros-ci@v0.3
+      - uses: ros-tooling/action-ros-ci@v0.4
         with:
           package-name: lipo_battery_monitor
           target-ros2-distro: ${{ matrix.ros_distro }}
-          vcs-repo-file-url: ''
 
   unit-test:
     runs-on: ubuntu-24.04

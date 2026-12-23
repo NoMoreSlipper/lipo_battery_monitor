@@ -35,7 +35,7 @@ from launch_ros.parameter_descriptions import ParameterValue
 
 
 def generate_launch_description():
-    """launch 記述を生成する."""
+    """Launch 記述を生成する."""
     return LaunchDescription([
         DeclareLaunchArgument('cells', default_value='0',
                               description='セル数（0で自動判定）'),
