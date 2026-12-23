@@ -32,7 +32,7 @@ import time
 import pytest
 
 rclpy = pytest.importorskip('rclpy')
-from lipo_battery_monitor.monitor_node import LipoBatteryMonitor  # noqa: E402
+from lipo_battery_monitor.monitor_node import LipoBatteryMonitor  # noqa: E402,I100
 from sensor_msgs.msg import BatteryState  # noqa: E402
 from std_msgs.msg import Bool, Float32, String  # noqa: E402
 
