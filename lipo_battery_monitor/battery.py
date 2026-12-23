@@ -25,7 +25,8 @@
 # CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
 # ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 # POSSIBILITY OF SUCH DAMAGE.
-"""LiPoバッテリーの残量推定ロジック（ROSに依存しない純粋関数群）.
+"""
+LiPoバッテリーの残量推定ロジック（ROSに依存しない純粋関数群）.
 
 無負荷（静置）時のセルあたり電圧と残量の対応表から、線形補間で
 残量パーセントを推定します。負荷がかかっている間は電圧が下がるため、
@@ -55,7 +56,8 @@ MIN_CELL_VOLTAGE = 3.00
 
 
 def detect_cells(voltage: float) -> int:
-    """パック電圧からセル数を推定する.
+    """
+    パック電圧からセル数を推定する.
 
     満充電電圧 4.2V/セル を超えない最小のセル数を返します。
     例: 12.6V -> 3セル, 16.8V -> 4セル, 7.4V -> 2セル。
@@ -98,7 +100,8 @@ def status_of(percent: float, warn_percent: float = 30.0,
 def evaluate(voltage: float, cells: int = 0,
              warn_percent: float = 30.0,
              critical_percent: float = 15.0) -> dict:
-    """パック電圧を評価し、セル数・セル電圧・残量・状態をまとめて返す.
+    """
+    パック電圧を評価し、セル数・セル電圧・残量・状態をまとめて返す.
 
     cells=0 のときは電圧からセル数を自動判定します。
     """
@@ -117,7 +120,8 @@ def evaluate(voltage: float, cells: int = 0,
 
 
 def parse_voltage_text(text: str) -> float:
-    """電圧ファイルの内容から電圧値を取り出す.
+    """
+    電圧ファイルの内容から電圧値を取り出す.
 
     対応形式の例: "12.34", "12.34V", "voltage: 12.34", "12.34 # comment"
     空行とコメント行（#で始まる行）は読み飛ばし、最初に見つかった

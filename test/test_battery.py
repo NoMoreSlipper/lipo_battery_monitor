@@ -27,8 +27,6 @@
 # POSSIBILITY OF SUCH DAMAGE.
 """battery.py の単体テスト（ROSなしで実行可能）."""
 
-import pytest
-
 from lipo_battery_monitor.battery import (
     charge_percent,
     detect_cells,
@@ -36,6 +34,8 @@ from lipo_battery_monitor.battery import (
     parse_voltage_text,
     status_of,
 )
+
+import pytest
 
 
 @pytest.mark.parametrize('voltage,cells', [

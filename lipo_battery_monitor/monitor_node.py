@@ -25,7 +25,8 @@
 # CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
 # ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 # POSSIBILITY OF SUCH DAMAGE.
-"""LiPoバッテリー残量モニタノード.
+"""
+LiPoバッテリー残量モニタノード.
 
 入力（どちらか、または両方）:
   - トピック `~/voltage` (std_msgs/Float32): パック電圧[V]
@@ -38,12 +39,11 @@
   - トピック `~/low_battery` (std_msgs/Bool): 残量が警告閾値以下で True
 """
 
+from lipo_battery_monitor.battery import evaluate, parse_voltage_text
 import rclpy
 from rclpy.node import Node
 from sensor_msgs.msg import BatteryState
 from std_msgs.msg import Bool, Float32, String
-
-from lipo_battery_monitor.battery import evaluate, parse_voltage_text
 
 
 class LipoBatteryMonitor(Node):

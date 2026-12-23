@@ -32,10 +32,9 @@ import time
 import pytest
 
 rclpy = pytest.importorskip('rclpy')
+from lipo_battery_monitor.monitor_node import LipoBatteryMonitor  # noqa: E402
 from sensor_msgs.msg import BatteryState  # noqa: E402
 from std_msgs.msg import Bool, Float32, String  # noqa: E402
-
-from lipo_battery_monitor.monitor_node import LipoBatteryMonitor  # noqa: E402
 
 
 @pytest.fixture()
@@ -45,13 +44,19 @@ def ros():
     rclpy.shutdown()
 
 
-def _spin_until(node, predicate, timeout=5.0):
+def _spin_until(nodes, predicate, timeout=10.0):
+    executor = rclpy.executors.SingleThreadedExecutor()
+    for node in nodes:
+        executor.add_node(node)
     deadline = time.time() + timeout
-    while time.time() < deadline:
-        rclpy.spin_once(node, timeout_sec=0.1)
-        if predicate():
-            return True
-    return False
+    try:
+        while time.time() < deadline:
+            executor.spin_once(timeout_sec=0.1)
+            if predicate():
+                return True
+        return False
+    finally:
+        executor.shutdown()
 
 
 def test_voltage_topic_publishes_state(ros):
@@ -70,21 +75,15 @@ def test_voltage_topic_publishes_state(ros):
     pub = tester.create_publisher(
         Float32, '/lipo_battery_monitor/voltage', 10)
 
-    # 購読が確立するまで少し回してから、満充電の3セル電圧を送る
-    for _ in range(10):
-        rclpy.spin_once(monitor, timeout_sec=0.05)
-        rclpy.spin_once(tester, timeout_sec=0.05)
     msg = Float32()
     msg.data = 12.6
-    pub.publish(msg)
 
     def done():
         pub.publish(msg)
-        rclpy.spin_once(tester, timeout_sec=0.05)
         return ('state' in received and 'status' in received
                 and 'low' in received)
 
-    assert _spin_until(monitor, done)
+    assert _spin_until([monitor, tester], done)
     assert received['state'].voltage == pytest.approx(12.6)
     assert received['state'].percentage == pytest.approx(1.0)
     assert received['status'] == 'ok'
@@ -107,19 +106,14 @@ def test_low_voltage_warns(ros):
     pub = tester.create_publisher(
         Float32, '/lipo_battery_monitor/voltage', 10)
 
-    for _ in range(10):
-        rclpy.spin_once(monitor, timeout_sec=0.05)
-        rclpy.spin_once(tester, timeout_sec=0.05)
     msg = Float32()
     msg.data = 10.5  # 3セルで3.5V/セル = 残量10%
-    pub.publish(msg)
 
     def done():
         pub.publish(msg)
-        rclpy.spin_once(tester, timeout_sec=0.05)
         return 'status' in received and 'low' in received
 
-    assert _spin_until(monitor, done)
+    assert _spin_until([monitor, tester], done)
     assert received['status'] == 'critical'
     assert received['low'] is True
 
